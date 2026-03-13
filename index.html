@@ -39,6 +39,8 @@
     .error-msg{color:#f87171;font-size:.75rem;margin-top:.25rem}
     .success-msg{color:#4ade80;font-size:.75rem;margin-top:.25rem}
     .hint{color:rgba(167,139,250,.55);font-size:.75rem;margin-top:.25rem}
+    .hint a{color:#a78bfa;text-decoration:underline}
+    .hint a:hover{color:#f472b6}
     .hint code{color:#f9a8d4}
     .btn-row{display:flex;gap:.75rem;flex-wrap:wrap}
     .btn-generate{flex:1;min-width:150px;background:linear-gradient(135deg,#7c3aed,#db2777,#ea580c);color:#fff;font-weight:700;font-size:.9rem;padding:.75rem;border:none;border-radius:.5rem;cursor:pointer;transition:opacity .15s,transform .1s}
@@ -48,19 +50,12 @@
     .btn-save.saved{background:linear-gradient(135deg,#16a34a,#15803d);border-color:transparent}
     .output-header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
     .output-label{font-size:.875rem;font-weight:600;color:#86efac}
-    .output-btns{display:flex;gap:.5rem;flex-wrap:wrap}
     .btn-copy{font-size:.75rem;font-weight:600;background:linear-gradient(135deg,#7c3aed,#a21caf);color:#fff;border:none;padding:.375rem .75rem;border-radius:.5rem;cursor:pointer}
     .btn-copy.copied{background:linear-gradient(135deg,#16a34a,#15803d)}
-    .btn-loadstring{font-size:.75rem;font-weight:600;background:linear-gradient(135deg,#0369a1,#0ea5e9);color:#fff;border:none;padding:.375rem .875rem;border-radius:.5rem;cursor:pointer;white-space:nowrap}
-    .btn-loadstring:disabled{opacity:.5;cursor:not-allowed}
-    .btn-loadstring.done{background:linear-gradient(135deg,#16a34a,#15803d)}
     pre{font-size:.75rem;color:#4ade80;background:rgba(0,0,0,.4);border:1px solid rgba(74,222,128,.2);border-radius:.5rem;padding:1rem;overflow-x:auto;white-space:pre-wrap;word-break:break-all;line-height:1.6;font-family:monospace}
-    .loadstring-box{margin-top:.75rem;background:rgba(0,0,0,.4);border:1px solid rgba(56,189,248,.3);border-radius:.5rem;padding:.875rem}
-    .loadstring-label{font-size:.75rem;font-weight:600;color:#7dd3fc;margin-bottom:.5rem}
-    .loadstring-row{display:flex;gap:.5rem}
-    .loadstring-row input{flex:1;font-family:monospace;font-size:.75rem;color:#7dd3fc;background:rgba(255,255,255,.05);border-color:rgba(56,189,248,.3)}
-    .btn-copy-ls{font-size:.75rem;font-weight:600;background:linear-gradient(135deg,#0369a1,#0ea5e9);color:#fff;border:none;padding:.375rem .75rem;border-radius:.5rem;cursor:pointer;white-space:nowrap}
-    .btn-copy-ls.copied{background:linear-gradient(135deg,#16a34a,#15803d)}
+    .obfuscate-tip{font-size:.78rem;color:rgba(167,139,250,.65);text-align:center;padding:.5rem 0}
+    .obfuscate-tip a{color:#a78bfa;text-decoration:underline;font-weight:600}
+    .obfuscate-tip a:hover{color:#f472b6}
     .picker-label-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:.4rem}
     .picker-label-row label{margin-bottom:0}
     .btn-select-all,.btn-clear-all{font-size:.7rem;font-weight:600;padding:.25rem .6rem;border-radius:.375rem;cursor:pointer;border:1px solid rgba(167,139,250,.4);background:none;color:#c4b5fd}
@@ -80,6 +75,19 @@
     .brainrot-chip:hover{border-color:rgba(167,139,250,.6);background:rgba(167,139,250,.15);color:#fff}
     .brainrot-chip.selected{background:linear-gradient(135deg,rgba(124,58,237,.6),rgba(219,39,119,.6));border-color:rgba(167,139,250,.7);color:#fff}
     .brainrot-chip.hidden{display:none}
+    /* Loadstring Uploader */
+    #page-uploader{display:none}
+    .btn-upload{width:100%;background:linear-gradient(135deg,#0369a1,#0ea5e9);color:#fff;font-weight:700;font-size:.9rem;padding:.75rem;border:none;border-radius:.5rem;cursor:pointer;transition:opacity .15s}
+    .btn-upload:hover{opacity:.9}
+    .btn-upload:disabled{opacity:.5;cursor:not-allowed}
+    .btn-upload.done{background:linear-gradient(135deg,#16a34a,#15803d)}
+    .result-box{background:rgba(0,0,0,.4);border:1px solid rgba(56,189,248,.3);border-radius:.5rem;padding:.875rem}
+    .result-label{font-size:.75rem;font-weight:600;color:#7dd3fc;margin-bottom:.5rem}
+    .result-row{display:flex;gap:.5rem}
+    .result-row input{flex:1;font-family:monospace;font-size:.75rem;color:#7dd3fc;background:rgba(255,255,255,.05);border-color:rgba(56,189,248,.3)}
+    .btn-copy-result{font-size:.75rem;font-weight:600;background:linear-gradient(135deg,#0369a1,#0ea5e9);color:#fff;border:none;padding:.375rem .75rem;border-radius:.5rem;cursor:pointer;white-space:nowrap}
+    .btn-copy-result.copied{background:linear-gradient(135deg,#16a34a,#15803d)}
+    /* Leaderboard */
     #page-leaderboard{display:none}
     .lb-card{background:rgba(255,255,255,.05);border:1px solid rgba(167,139,250,.3);border-radius:1rem;overflow:hidden}
     table{width:100%;font-size:.875rem;border-collapse:collapse}
@@ -105,6 +113,7 @@
   <div class="nav-left">
     <span class="logo" onclick="showPage('home')">ScriptGen</span>
     <span class="nav-link" onclick="showPage('leaderboard')">Leaderboard</span>
+    <span class="nav-link" onclick="showPage('uploader')">Loadstring Uploader</span>
   </div>
   <div class="nav-right" id="nav-right">
     <a class="btn-discord" id="login-btn" href="#">
@@ -115,6 +124,7 @@
 </nav>
 
 <main>
+  <!-- HOME PAGE -->
   <div id="page-home" class="container">
     <div>
       <h1>Roblox Script Generator</h1>
@@ -149,7 +159,7 @@
           </div>
         </div>
         <div id="selected-tags" class="tags-selected">
-          <span id="tags-placeholder" class="tags-placeholder">No brainrots selected</span>
+          <span class="tags-placeholder">No brainrots selected</span>
         </div>
         <div class="picker-search">
           <input id="brainrot-search" type="text" placeholder="Search brainrots..." oninput="filterBrainrots(this.value)"/>
@@ -171,22 +181,36 @@
     <div class="card green" id="output-card" style="display:none">
       <div class="output-header">
         <span class="output-label">Generated Script</span>
-        <div class="output-btns">
-          <button class="btn-copy" id="copy-btn" onclick="copyScript()">Copy</button>
-          <button class="btn-loadstring" id="loadstring-btn" onclick="uploadToLoadstring()">Obfuscate &amp; Get Loadstring</button>
-        </div>
+        <button class="btn-copy" id="copy-btn" onclick="copyScript()">Copy</button>
       </div>
       <pre id="script-output"></pre>
-      <div id="loadstring-box" class="loadstring-box" style="display:none">
-        <div class="loadstring-label">Obfuscated Loadstring — paste into your executor</div>
-        <div class="loadstring-row">
-          <input id="loadstring-output" type="text" readonly/>
-          <button class="btn-copy-ls" id="copy-ls-btn" onclick="copyLoadstring()">Copy</button>
+      <p class="obfuscate-tip">Want to obfuscate your script? <a href="https://wearedevs.com/obfuscator" target="_blank" rel="noopener">Go here</a>, paste your script and click Obfuscate.</p>
+    </div>
+  </div>
+
+  <!-- LOADSTRING UPLOADER PAGE -->
+  <div id="page-uploader" class="container">
+    <div>
+      <h1>Loadstring Uploader</h1>
+      <p class="subtitle">Paste your script below, upload it to Pastefy and get a loadstring.</p>
+    </div>
+    <div class="card">
+      <div>
+        <label for="upload-script">Your Script</label>
+        <textarea id="upload-script" rows="12" placeholder="Paste your Lua script here..."></textarea>
+      </div>
+      <button class="btn-upload" id="upload-btn" onclick="uploadScript()">Upload &amp; Get Loadstring</button>
+      <div id="upload-result" class="result-box" style="display:none">
+        <div class="result-label">Loadstring — paste into your executor</div>
+        <div class="result-row">
+          <input id="result-output" type="text" readonly/>
+          <button class="btn-copy-result" id="copy-result-btn" onclick="copyResult()">Copy</button>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- LEADERBOARD PAGE -->
   <div id="page-leaderboard" class="container">
     <div>
       <h1>Leaderboard</h1>
@@ -216,11 +240,9 @@ function apiHeaders() {
   return h;
 }
 
-// ─── INIT ────────────────────────────────────────────────────────────────────
 async function init() {
   document.getElementById('login-btn').href = DISCORD_OAUTH;
   buildBrainrotGrid();
-
   const params = new URLSearchParams(window.location.search);
   const code = params.get('code');
   if (code) {
@@ -276,7 +298,6 @@ function logout() {
   location.reload();
 }
 
-// ─── BRAINROT PICKER ─────────────────────────────────────────────────────────
 function buildBrainrotGrid() {
   document.getElementById('brainrot-grid').innerHTML = ALL_BRAINROTS.map(b=>`<span class="brainrot-chip" data-name="${b.replace(/"/g,'&quot;')}" onclick="toggleBrainrot(this)">${b}</span>`).join('');
 }
@@ -305,8 +326,7 @@ function renderTags() {
 }
 
 function removeTag(btn) {
-  const name = btn.getAttribute('data-name');
-  selectedBrainrots.delete(name);
+  selectedBrainrots.delete(btn.getAttribute('data-name'));
   updateGrid(); renderTags();
 }
 
@@ -319,8 +339,8 @@ function filterBrainrots(q) {
 
 function selectAllBrainrots() {
   const q=document.getElementById('brainrot-search').value.toLowerCase();
-  if (!q) { ALL_BRAINROTS.forEach(b=>selectedBrainrots.add(b)); }
-  else { document.querySelectorAll('.brainrot-chip:not(.hidden)').forEach(el=>selectedBrainrots.add(el.getAttribute('data-name'))); }
+  if (!q) ALL_BRAINROTS.forEach(b=>selectedBrainrots.add(b));
+  else document.querySelectorAll('.brainrot-chip:not(.hidden)').forEach(el=>selectedBrainrots.add(el.getAttribute('data-name')));
   updateGrid(); renderTags();
 }
 
@@ -328,29 +348,25 @@ function clearBrainrots() {
   selectedBrainrots.clear(); updateGrid(); renderTags();
 }
 
-// ─── ROBLOX LOOKUP (via backend proxy to avoid CORS) ─────────────────────────
 async function lookup() {
   const username = document.getElementById('username').value.trim();
   if (!username) return;
-  const btn = document.getElementById('lookup-btn');
-  const err = document.getElementById('lookup-error');
-  const ok = document.getElementById('lookup-success');
+  const btn=document.getElementById('lookup-btn'), err=document.getElementById('lookup-error'), ok=document.getElementById('lookup-success');
   btn.disabled=true; btn.textContent='...'; err.textContent=''; ok.textContent='';
   try {
     const res = await fetch(`${API}/api/roblox/user/${encodeURIComponent(username)}`);
     if (res.ok) {
-      const d = await res.json();
-      document.getElementById('userid').value = d.id;
-      ok.textContent = `Found: ${d.name} (ID: ${d.id})`;
+      const d=await res.json();
+      document.getElementById('userid').value=d.id;
+      ok.textContent=`Found: ${d.name} (ID: ${d.id})`;
     } else {
-      const d = await res.json().catch(()=>({}));
-      err.textContent = d.error || 'User not found.';
+      const d=await res.json().catch(()=>({}));
+      err.textContent=d.error||'User not found.';
     }
-  } catch { err.textContent = 'Lookup failed. Enter ID manually.'; }
+  } catch { err.textContent='Lookup failed. Enter ID manually.'; }
   btn.disabled=false; btn.textContent='Look up';
 }
 
-// ─── GENERATE ────────────────────────────────────────────────────────────────
 async function generate() {
   const webhook=document.getElementById('webhook').value;
   const userid=document.getElementById('userid').value;
@@ -364,10 +380,6 @@ async function generate() {
   document.getElementById('output-card').style.display='flex';
   document.getElementById('copy-btn').classList.remove('copied');
   document.getElementById('copy-btn').textContent='Copy';
-  document.getElementById('loadstring-btn').classList.remove('done');
-  document.getElementById('loadstring-btn').textContent='Obfuscate & Get Loadstring';
-  document.getElementById('loadstring-btn').disabled=false;
-  document.getElementById('loadstring-box').style.display='none';
   if (currentUser) {
     saveSettings(true);
     fetch(API+'/api/track-generate',{method:'POST',headers:apiHeaders()}).catch(()=>{});
@@ -394,68 +406,38 @@ function copyScript() {
   setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied');},2000);
 }
 
-// ─── OBFUSCATION (UTF-8 byte encoding → Lua string.char chunks) ──────────────
-function obfuscateLua(script) {
-  // Encode as UTF-8 bytes — this is the correct encoding Lua sees
-  const encoder = new TextEncoder();
-  const bytes = encoder.encode(script);
-
-  // Split into chunks of 200 bytes, each becomes string.char(b1,b2,...)
-  // Concatenated with .. operator — guaranteed to work in Roblox Lua
-  const chunkSize = 200;
-  const parts = [];
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    const chunk = Array.from(bytes.slice(i, i + chunkSize));
-    parts.push(`string.char(${chunk.join(',')})`);
-  }
-
-  // Final obfuscated Lua: reconstruct and execute
-  return `loadstring(${parts.join('..')})()`;
-}
-
-// ─── PASTEFY UPLOAD ───────────────────────────────────────────────────────────
-async function uploadToLoadstring() {
-  const btn=document.getElementById('loadstring-btn');
-  const script=document.getElementById('script-output').textContent;
-  if (!script) return;
-
-  btn.disabled=true; btn.textContent='Obfuscating...';
-  let obfuscated;
+// ─── LOADSTRING UPLOADER ──────────────────────────────────────────────────────
+async function uploadScript() {
+  const btn=document.getElementById('upload-btn');
+  const script=document.getElementById('upload-script').value.trim();
+  if (!script) { alert('Paste your script first!'); return; }
+  btn.disabled=true; btn.textContent='Uploading...';
   try {
-    obfuscated = obfuscateLua(script);
-  } catch(e) {
-    console.error(e);
-    btn.textContent='Obfuscate failed';
-    setTimeout(()=>{btn.textContent='Obfuscate & Get Loadstring';btn.disabled=false;},2500);
-    return;
-  }
-
-  btn.textContent='Uploading...';
-  try {
-    const res = await fetch('https://pastefy.app/api/v2/paste',{
+    const res=await fetch('https://pastefy.app/api/v2/paste',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({title:'Roblox Script',content:obfuscated,type:'PASTE'})
+      body:JSON.stringify({title:'Roblox Script',content:script,type:'PASTE'})
     });
-    const d = await res.json();
+    const d=await res.json();
     if (d.success && d.paste?.id) {
       const rawUrl=`https://pastefy.app/${d.paste.id}/raw`;
-      document.getElementById('loadstring-output').value=`loadstring(game:HttpGet("${rawUrl}"))()`;
-      document.getElementById('loadstring-box').style.display='block';
+      document.getElementById('result-output').value=`loadstring(game:HttpGet("${rawUrl}"))()`;
+      document.getElementById('upload-result').style.display='block';
       btn.textContent='Done!'; btn.classList.add('done');
+      setTimeout(()=>{btn.textContent='Upload & Get Loadstring';btn.classList.remove('done');btn.disabled=false;},3000);
     } else {
       btn.textContent='Upload failed';
-      setTimeout(()=>{btn.textContent='Obfuscate & Get Loadstring';btn.disabled=false;},2500);
+      setTimeout(()=>{btn.textContent='Upload & Get Loadstring';btn.disabled=false;},2500);
     }
   } catch {
     btn.textContent='Upload failed';
-    setTimeout(()=>{btn.textContent='Obfuscate & Get Loadstring';btn.disabled=false;},2500);
+    setTimeout(()=>{btn.textContent='Upload & Get Loadstring';btn.disabled=false;},2500);
   }
 }
 
-function copyLoadstring() {
-  navigator.clipboard.writeText(document.getElementById('loadstring-output').value);
-  const btn=document.getElementById('copy-ls-btn');
+function copyResult() {
+  navigator.clipboard.writeText(document.getElementById('result-output').value);
+  const btn=document.getElementById('copy-result-btn');
   btn.textContent='Copied!'; btn.classList.add('copied');
   setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied');},2000);
 }
@@ -463,6 +445,7 @@ function copyLoadstring() {
 // ─── PAGES ────────────────────────────────────────────────────────────────────
 function showPage(page) {
   document.getElementById('page-home').style.display=page==='home'?'flex':'none';
+  document.getElementById('page-uploader').style.display=page==='uploader'?'flex':'none';
   document.getElementById('page-leaderboard').style.display=page==='leaderboard'?'flex':'none';
   if (page==='leaderboard') loadLeaderboard();
 }
