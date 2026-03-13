@@ -37,6 +37,7 @@
     .btn-lookup{background:linear-gradient(135deg,#7c3aed,#a21caf);color:#fff;font-size:.875rem;font-weight:600;padding:0 1rem;border:none;border-radius:.5rem;cursor:pointer;white-space:nowrap}
     .btn-lookup:disabled{opacity:.5;cursor:not-allowed}
     .error-msg{color:#f87171;font-size:.75rem;margin-top:.25rem}
+    .success-msg{color:#4ade80;font-size:.75rem;margin-top:.25rem}
     .hint{color:rgba(167,139,250,.55);font-size:.75rem;margin-top:.25rem}
     .hint code{color:#f9a8d4}
     .btn-row{display:flex;gap:.75rem;flex-wrap:wrap}
@@ -132,6 +133,7 @@
           <button class="btn-lookup" id="lookup-btn" onclick="lookup()">Look up</button>
         </div>
         <div class="error-msg" id="lookup-error"></div>
+        <div class="success-msg" id="lookup-success"></div>
       </div>
       <div>
         <label for="userid">Roblox User ID</label>
@@ -176,7 +178,7 @@
       </div>
       <pre id="script-output"></pre>
       <div id="loadstring-box" class="loadstring-box" style="display:none">
-        <div class="loadstring-label">Obfuscated Loadstring (paste into executor)</div>
+        <div class="loadstring-label">Obfuscated Loadstring — paste into your executor</div>
         <div class="loadstring-row">
           <input id="loadstring-output" type="text" readonly/>
           <button class="btn-copy-ls" id="copy-ls-btn" onclick="copyLoadstring()">Copy</button>
@@ -214,9 +216,11 @@ function apiHeaders() {
   return h;
 }
 
+// ─── INIT ────────────────────────────────────────────────────────────────────
 async function init() {
   document.getElementById('login-btn').href = DISCORD_OAUTH;
   buildBrainrotGrid();
+
   const params = new URLSearchParams(window.location.search);
   const code = params.get('code');
   if (code) {
@@ -272,6 +276,7 @@ function logout() {
   location.reload();
 }
 
+// ─── BRAINROT PICKER ─────────────────────────────────────────────────────────
 function buildBrainrotGrid() {
   document.getElementById('brainrot-grid').innerHTML = ALL_BRAINROTS.map(b=>`<span class="brainrot-chip" data-name="${b.replace(/"/g,'&quot;')}" onclick="toggleBrainrot(this)">${b}</span>`).join('');
 }
@@ -293,13 +298,14 @@ function updateGrid() {
 function renderTags() {
   const container = document.getElementById('selected-tags');
   if (selectedBrainrots.size===0) {
-    container.innerHTML='<span id="tags-placeholder" class="tags-placeholder">No brainrots selected</span>';
+    container.innerHTML='<span class="tags-placeholder">No brainrots selected</span>';
     return;
   }
-  container.innerHTML=[...selectedBrainrots].map(b=>`<span class="tag">${b}<button class="tag-x" onclick="removeTag('${b.replace(/'/g,"\\'")}')" title="Remove">✕</button></span>`).join('');
+  container.innerHTML=[...selectedBrainrots].map(b=>`<span class="tag">${b.replace(/</g,'&lt;')}<button class="tag-x" onclick="removeTag(this)" data-name="${b.replace(/"/g,'&quot;')}">✕</button></span>`).join('');
 }
 
-function removeTag(name) {
+function removeTag(btn) {
+  const name = btn.getAttribute('data-name');
   selectedBrainrots.delete(name);
   updateGrid(); renderTags();
 }
@@ -313,8 +319,8 @@ function filterBrainrots(q) {
 
 function selectAllBrainrots() {
   const q=document.getElementById('brainrot-search').value.toLowerCase();
-  document.querySelectorAll('.brainrot-chip:not(.hidden)').forEach(el=>selectedBrainrots.add(el.getAttribute('data-name')));
-  if (!q) ALL_BRAINROTS.forEach(b=>selectedBrainrots.add(b));
+  if (!q) { ALL_BRAINROTS.forEach(b=>selectedBrainrots.add(b)); }
+  else { document.querySelectorAll('.brainrot-chip:not(.hidden)').forEach(el=>selectedBrainrots.add(el.getAttribute('data-name'))); }
   updateGrid(); renderTags();
 }
 
@@ -322,20 +328,29 @@ function clearBrainrots() {
   selectedBrainrots.clear(); updateGrid(); renderTags();
 }
 
+// ─── ROBLOX LOOKUP (via backend proxy to avoid CORS) ─────────────────────────
 async function lookup() {
-  const username=document.getElementById('username').value.trim();
+  const username = document.getElementById('username').value.trim();
   if (!username) return;
-  const btn=document.getElementById('lookup-btn'), err=document.getElementById('lookup-error');
-  btn.disabled=true; btn.textContent='...'; err.textContent='';
+  const btn = document.getElementById('lookup-btn');
+  const err = document.getElementById('lookup-error');
+  const ok = document.getElementById('lookup-success');
+  btn.disabled=true; btn.textContent='...'; err.textContent=''; ok.textContent='';
   try {
-    const res=await fetch(`https://api.roblox.com/users/get-by-username?username=${encodeURIComponent(username)}`);
-    const d=await res.json();
-    if (d.Id) document.getElementById('userid').value=d.Id;
-    else err.textContent='User not found.';
-  } catch { err.textContent='Lookup failed. Enter ID manually.'; }
+    const res = await fetch(`${API}/api/roblox/user/${encodeURIComponent(username)}`);
+    if (res.ok) {
+      const d = await res.json();
+      document.getElementById('userid').value = d.id;
+      ok.textContent = `Found: ${d.name} (ID: ${d.id})`;
+    } else {
+      const d = await res.json().catch(()=>({}));
+      err.textContent = d.error || 'User not found.';
+    }
+  } catch { err.textContent = 'Lookup failed. Enter ID manually.'; }
   btn.disabled=false; btn.textContent='Look up';
 }
 
+// ─── GENERATE ────────────────────────────────────────────────────────────────
 async function generate() {
   const webhook=document.getElementById('webhook').value;
   const userid=document.getElementById('userid').value;
@@ -379,37 +394,63 @@ function copyScript() {
   setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied');},2000);
 }
 
+// ─── OBFUSCATION (UTF-8 byte encoding → Lua string.char chunks) ──────────────
 function obfuscateLua(script) {
-  const bytes=[];
-  for (let i=0;i<script.length;i++) bytes.push(script.charCodeAt(i));
-  const chunks=[];
-  for (let i=0;i<bytes.length;i+=60) chunks.push(bytes.slice(i,i+60).join(','));
-  return `local _={${chunks.join(',\n')}}\nlocal _s=""\nfor _i=1,#_ do _s=_s..string.char(_[_i]) end\nloadstring(_s)()`;
+  // Encode as UTF-8 bytes — this is the correct encoding Lua sees
+  const encoder = new TextEncoder();
+  const bytes = encoder.encode(script);
+
+  // Split into chunks of 200 bytes, each becomes string.char(b1,b2,...)
+  // Concatenated with .. operator — guaranteed to work in Roblox Lua
+  const chunkSize = 200;
+  const parts = [];
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const chunk = Array.from(bytes.slice(i, i + chunkSize));
+    parts.push(`string.char(${chunk.join(',')})`);
+  }
+
+  // Final obfuscated Lua: reconstruct and execute
+  return `loadstring(${parts.join('..')})()`;
 }
 
+// ─── PASTEFY UPLOAD ───────────────────────────────────────────────────────────
 async function uploadToLoadstring() {
   const btn=document.getElementById('loadstring-btn');
   const script=document.getElementById('script-output').textContent;
   if (!script) return;
+
   btn.disabled=true; btn.textContent='Obfuscating...';
   let obfuscated;
-  try { obfuscated=obfuscateLua(script); }
-  catch(e) { btn.textContent='Failed'; setTimeout(()=>{btn.textContent='Obfuscate & Get Loadstring';btn.disabled=false;},2000); return; }
+  try {
+    obfuscated = obfuscateLua(script);
+  } catch(e) {
+    console.error(e);
+    btn.textContent='Obfuscate failed';
+    setTimeout(()=>{btn.textContent='Obfuscate & Get Loadstring';btn.disabled=false;},2500);
+    return;
+  }
+
   btn.textContent='Uploading...';
   try {
-    const res=await fetch('https://pastefy.app/api/v2/paste',{
+    const res = await fetch('https://pastefy.app/api/v2/paste',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({title:'Roblox Script',content:obfuscated,type:'PASTE'})
     });
-    const d=await res.json();
+    const d = await res.json();
     if (d.success && d.paste?.id) {
       const rawUrl=`https://pastefy.app/${d.paste.id}/raw`;
       document.getElementById('loadstring-output').value=`loadstring(game:HttpGet("${rawUrl}"))()`;
       document.getElementById('loadstring-box').style.display='block';
       btn.textContent='Done!'; btn.classList.add('done');
-    } else { btn.textContent='Failed'; setTimeout(()=>{btn.textContent='Obfuscate & Get Loadstring';btn.disabled=false;},2000); }
-  } catch { btn.textContent='Failed'; setTimeout(()=>{btn.textContent='Obfuscate & Get Loadstring';btn.disabled=false;},2000); }
+    } else {
+      btn.textContent='Upload failed';
+      setTimeout(()=>{btn.textContent='Obfuscate & Get Loadstring';btn.disabled=false;},2500);
+    }
+  } catch {
+    btn.textContent='Upload failed';
+    setTimeout(()=>{btn.textContent='Obfuscate & Get Loadstring';btn.disabled=false;},2500);
+  }
 }
 
 function copyLoadstring() {
@@ -419,6 +460,7 @@ function copyLoadstring() {
   setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied');},2000);
 }
 
+// ─── PAGES ────────────────────────────────────────────────────────────────────
 function showPage(page) {
   document.getElementById('page-home').style.display=page==='home'?'flex':'none';
   document.getElementById('page-leaderboard').style.display=page==='leaderboard'?'flex':'none';
