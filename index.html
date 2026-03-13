@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Roblox Script Generator</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{min-height:100vh;font-family:Inter,sans-serif;color:#f1f5f9;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);display:flex;flex-direction:column}
+    nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid rgba(167,139,250,.2);background:rgba(0,0,0,.2)}
+    .nav-left{display:flex;align-items:center;gap:1.5rem}
+    .logo{font-size:1.1rem;font-weight:800;background:linear-gradient(90deg,#a78bfa,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer}
+    .nav-link{color:#c4b5fd;font-size:.875rem;cursor:pointer}
+    .nav-link:hover{color:#fff}
+    .nav-right{display:flex;align-items:center;gap:.75rem}
+    .user-info{display:flex;align-items:center;gap:.5rem;font-size:.875rem;color:#ddd6fe}
+    .user-avatar{width:28px;height:28px;border-radius:50%}
+    .user-avatar-ph{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#db2777);display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff}
+    .user-count{color:#a78bfa;font-size:.75rem}
+    .btn-discord{display:flex;align-items:center;gap:.5rem;background:#5865F2;color:#fff;font-size:.875rem;font-weight:600;padding:.5rem 1rem;border:none;border-radius:.5rem;cursor:pointer;text-decoration:none}
+    .btn-logout{font-size:.75rem;color:#a78bfa;border:1px solid rgba(167,139,250,.4);background:none;padding:.375rem .75rem;border-radius:.5rem;cursor:pointer}
+    .btn-logout:hover{color:#fff}
+    main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:2.5rem 1rem}
+    .container{width:100%;max-width:680px;display:flex;flex-direction:column;gap:2rem}
+    h1{text-align:center;font-size:2.2rem;font-weight:800;background:linear-gradient(90deg,#a78bfa,#f472b6,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .subtitle{text-align:center;color:#c4b5fd;font-size:.875rem;margin-top:.4rem}
+    .card{background:rgba(255,255,255,.05);border:1px solid rgba(167,139,250,.3);backdrop-filter:blur(10px);border-radius:1rem;padding:1.5rem;display:flex;flex-direction:column;gap:1.25rem}
+    .card.green{border-color:rgba(74,222,128,.3)}
+    label{display:block;font-size:.875rem;font-weight:600;color:#ddd6fe;margin-bottom:.4rem}
+    label span{color:rgba(167,139,250,.6);font-weight:400;font-size:.75rem;margin-left:.4rem}
+    input,textarea{width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(167,139,250,.3);border-radius:.5rem;padding:.625rem 1rem;font-size:.875rem;color:#f1f5f9;outline:none;font-family:inherit;transition:border-color .15s}
+    input:focus,textarea:focus{border-color:#a78bfa}
+    input::placeholder,textarea::placeholder{color:rgba(167,139,250,.4)}
+    textarea{resize:none;font-family:monospace}
+    .row{display:flex;gap:.5rem}
+    .row input{flex:1}
+    .btn-lookup{background:linear-gradient(135deg,#7c3aed,#a21caf);color:#fff;font-size:.875rem;font-weight:600;padding:0 1rem;border:none;border-radius:.5rem;cursor:pointer;white-space:nowrap}
+    .btn-lookup:disabled{opacity:.5;cursor:not-allowed}
+    .error-msg{color:#f87171;font-size:.75rem;margin-top:.25rem}
+    .hint{color:rgba(167,139,250,.55);font-size:.75rem;margin-top:.25rem}
+    .hint code{color:#f9a8d4}
+    .btn-row{display:flex;gap:.75rem;flex-wrap:wrap}
+    .btn-generate{flex:1;min-width:150px;background:linear-gradient(135deg,#7c3aed,#db2777,#ea580c);color:#fff;font-weight:700;font-size:.9rem;padding:.75rem;border:none;border-radius:.5rem;cursor:pointer;transition:opacity .15s,transform .1s}
+    .btn-generate:hover{opacity:.9}
+    .btn-generate:active{transform:scale(.98)}
+    .btn-save{background:rgba(255,255,255,.1);border:1px solid rgba(167,139,250,.3);color:#fff;font-size:.875rem;font-weight:600;padding:0 1.25rem;border-radius:.5rem;cursor:pointer;display:none}
+    .btn-save.saved{background:linear-gradient(135deg,#16a34a,#15803d);border-color:transparent}
+    .output-header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+    .output-label{font-size:.875rem;font-weight:600;color:#86efac}
+    .output-btns{display:flex;gap:.5rem;flex-wrap:wrap}
+    .btn-copy{font-size:.75rem;font-weight:600;background:linear-gradient(135deg,#7c3aed,#a21caf);color:#fff;border:none;padding:.375rem .75rem;border-radius:.5rem;cursor:pointer}
+    .btn-copy.copied{background:linear-gradient(135deg,#16a34a,#15803d)}
+    .btn-loadstring{font-size:.75rem;font-weight:600;background:linear-gradient(135deg,#0369a1,#0ea5e9);color:#fff;border:none;padding:.375rem .875rem;border-radius:.5rem;cursor:pointer;white-space:nowrap}
+    .btn-loadstring:disabled{opacity:.5;cursor:not-allowed}
+    .btn-loadstring.done{background:linear-gradient(135deg,#16a34a,#15803d)}
+    pre{font-size:.75rem;color:#4ade80;background:rgba(0,0,0,.4);border:1px solid rgba(74,222,128,.2);border-radius:.5rem;padding:1rem;overflow-x:auto;white-space:pre-wrap;word-break:break-all;line-height:1.6;font-family:monospace}
+    .loadstring-box{margin-top:.75rem;background:rgba(0,0,0,.4);border:1px solid rgba(56,189,248,.3);border-radius:.5rem;padding:.875rem}
+    .loadstring-label{font-size:.75rem;font-weight:600;color:#7dd3fc;margin-bottom:.5rem}
+    .loadstring-row{display:flex;gap:.5rem}
+    .loadstring-row input{flex:1;font-family:monospace;font-size:.75rem;color:#7dd3fc;background:rgba(255,255,255,.05);border-color:rgba(56,189,248,.3)}
+    .btn-copy-ls{font-size:.75rem;font-weight:600;background:linear-gradient(135deg,#0369a1,#0ea5e9);color:#fff;border:none;padding:.375rem .75rem;border-radius:.5rem;cursor:pointer;white-space:nowrap}
+    .btn-copy-ls.copied{background:linear-gradient(135deg,#16a34a,#15803d)}
+    .picker-label-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:.4rem}
+    .picker-label-row label{margin-bottom:0}
+    .btn-select-all,.btn-clear-all{font-size:.7rem;font-weight:600;padding:.25rem .6rem;border-radius:.375rem;cursor:pointer;border:1px solid rgba(167,139,250,.4);background:none;color:#c4b5fd}
+    .btn-select-all:hover,.btn-clear-all:hover{background:rgba(167,139,250,.15)}
+    .picker-btns{display:flex;gap:.4rem}
+    .picker-search{margin-bottom:.6rem}
+    .tags-selected{display:flex;flex-wrap:wrap;gap:.4rem;min-height:36px;margin-bottom:.6rem;padding:.5rem;background:rgba(0,0,0,.2);border:1px solid rgba(167,139,250,.2);border-radius:.5rem}
+    .tag{display:flex;align-items:center;gap:.35rem;background:linear-gradient(135deg,rgba(124,58,237,.5),rgba(219,39,119,.5));border:1px solid rgba(167,139,250,.4);border-radius:1rem;padding:.25rem .6rem;font-size:.75rem;color:#ddd6fe;white-space:nowrap}
+    .tag-x{cursor:pointer;color:#f9a8d4;font-size:.8rem;line-height:1;border:none;background:none;padding:0;font-weight:700}
+    .tag-x:hover{color:#f87171}
+    .tags-placeholder{color:rgba(167,139,250,.4);font-size:.8rem;align-self:center}
+    .brainrot-grid{display:flex;flex-wrap:wrap;gap:.3rem;max-height:220px;overflow-y:auto;padding:.25rem 0}
+    .brainrot-grid::-webkit-scrollbar{width:4px}
+    .brainrot-grid::-webkit-scrollbar-track{background:transparent}
+    .brainrot-grid::-webkit-scrollbar-thumb{background:rgba(167,139,250,.4);border-radius:2px}
+    .brainrot-chip{font-size:.73rem;padding:.25rem .6rem;border-radius:1rem;cursor:pointer;border:1px solid rgba(167,139,250,.25);background:rgba(255,255,255,.05);color:#c4b5fd;transition:all .1s;user-select:none}
+    .brainrot-chip:hover{border-color:rgba(167,139,250,.6);background:rgba(167,139,250,.15);color:#fff}
+    .brainrot-chip.selected{background:linear-gradient(135deg,rgba(124,58,237,.6),rgba(219,39,119,.6));border-color:rgba(167,139,250,.7);color:#fff}
+    .brainrot-chip.hidden{display:none}
+    #page-leaderboard{display:none}
+    .lb-card{background:rgba(255,255,255,.05);border:1px solid rgba(167,139,250,.3);border-radius:1rem;overflow:hidden}
+    table{width:100%;font-size:.875rem;border-collapse:collapse}
+    th{text-align:left;padding:.75rem 1.25rem;color:#c4b5fd;font-weight:600;background:rgba(255,255,255,.03);border-bottom:1px solid rgba(167,139,250,.2)}
+    th.right,td.right{text-align:right}
+    td{padding:.875rem 1.25rem;border-bottom:1px solid rgba(167,139,250,.1);color:#f1f5f9}
+    tr:hover td{background:rgba(255,255,255,.03)}
+    .lb-user{display:flex;align-items:center;gap:.75rem}
+    .lb-avatar{width:32px;height:32px;border-radius:50%}
+    .lb-avatar-ph{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#db2777);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#fff}
+    .lb-count{font-weight:700;background:linear-gradient(90deg,#a78bfa,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .lb-empty{padding:3rem;text-align:center;color:#c4b5fd;font-size:.875rem}
+    .rank{font-weight:700;color:#fff}
+    #loading-overlay{position:fixed;inset:0;background:rgba(15,12,41,.9);display:flex;align-items:center;justify-content:center;z-index:999;color:#c4b5fd;font-size:1rem}
+    #loading-overlay.hidden{display:none}
+  </style>
+</head>
+<body>
+
+<div id="loading-overlay" class="hidden">Logging you in...</div>
+
+<nav>
+  <div class="nav-left">
+    <span class="logo" onclick="showPage('home')">ScriptGen</span>
+    <span class="nav-link" onclick="showPage('leaderboard')">Leaderboard</span>
+  </div>
+  <div class="nav-right" id="nav-right">
+    <a class="btn-discord" id="login-btn" href="#">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.004.048.03.092.066.114a19.834 19.834 0 0 0 5.985 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 5.99-3.03.077.077 0 0 0 .066-.114c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+      Sign in with Discord
+    </a>
+  </div>
+</nav>
+
+<main>
+  <div id="page-home" class="container">
+    <div>
+      <h1>Roblox Script Generator</h1>
+      <p class="subtitle" id="subtitle">Sign in to save your settings and appear on the leaderboard.</p>
+    </div>
+
+    <div class="card">
+      <div>
+        <label for="webhook">Discord Webhook URL</label>
+        <input id="webhook" type="text" placeholder="https://discord.com/api/webhooks/..."/>
+      </div>
+      <div>
+        <label>Roblox Username <span>— auto-fills User ID</span></label>
+        <div class="row">
+          <input id="username" type="text" placeholder="e.g. Builderman" onkeydown="if(event.key==='Enter')lookup()"/>
+          <button class="btn-lookup" id="lookup-btn" onclick="lookup()">Look up</button>
+        </div>
+        <div class="error-msg" id="lookup-error"></div>
+      </div>
+      <div>
+        <label for="userid">Roblox User ID</label>
+        <input id="userid" type="text" placeholder="Auto-filled from lookup, or enter manually"/>
+      </div>
+
+      <div>
+        <div class="picker-label-row">
+          <label>Target Brainrots <span>— click to add</span></label>
+          <div class="picker-btns">
+            <button class="btn-select-all" onclick="selectAllBrainrots()">All</button>
+            <button class="btn-clear-all" onclick="clearBrainrots()">Clear</button>
+          </div>
+        </div>
+        <div id="selected-tags" class="tags-selected">
+          <span id="tags-placeholder" class="tags-placeholder">No brainrots selected</span>
+        </div>
+        <div class="picker-search">
+          <input id="brainrot-search" type="text" placeholder="Search brainrots..." oninput="filterBrainrots(this.value)"/>
+        </div>
+        <div class="brainrot-grid" id="brainrot-grid"></div>
+      </div>
+
+      <div>
+        <label for="custom">Custom Loadstring <span>(optional)</span></label>
+        <textarea id="custom" rows="3" placeholder='loadstring(game:HttpGet("YOUR_URL"))()'></textarea>
+        <p class="hint">If filled, added as a second <code>task.spawn</code> block.</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn-generate" onclick="generate()">Generate Script</button>
+        <button class="btn-save" id="save-btn" onclick="saveSettings()">Save</button>
+      </div>
+    </div>
+
+    <div class="card green" id="output-card" style="display:none">
+      <div class="output-header">
+        <span class="output-label">Generated Script</span>
+        <div class="output-btns">
+          <button class="btn-copy" id="copy-btn" onclick="copyScript()">Copy</button>
+          <button class="btn-loadstring" id="loadstring-btn" onclick="uploadToLoadstring()">Obfuscate &amp; Get Loadstring</button>
+        </div>
+      </div>
+      <pre id="script-output"></pre>
+      <div id="loadstring-box" class="loadstring-box" style="display:none">
+        <div class="loadstring-label">Obfuscated Loadstring (paste into executor)</div>
+        <div class="loadstring-row">
+          <input id="loadstring-output" type="text" readonly/>
+          <button class="btn-copy-ls" id="copy-ls-btn" onclick="copyLoadstring()">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-leaderboard" class="container">
+    <div>
+      <h1>Leaderboard</h1>
+      <p class="subtitle">Top 100 script generators</p>
+    </div>
+    <div class="lb-card">
+      <div id="lb-content" class="lb-empty">Loading...</div>
+    </div>
+  </div>
+</main>
+
+<script>
+const API = 'https://c26c084e-f34f-4552-9fca-e0e9cd0559ca-00-2s0pu1llouxxq.spock.replit.dev';
+const SITE_URL = 'https://verdant-bunny-38db18.netlify.app/';
+const DISCORD_OAUTH = `https://discord.com/oauth2/authorize?client_id=1481713001710223501&response_type=code&redirect_uri=${encodeURIComponent(SITE_URL)}&scope=identify`;
+const medals = ['🥇','🥈','🥉'];
+
+const ALL_BRAINROTS = ["Noobini Pizzanini","Lirilì Larilà","Tim Cheese","Fluriflura","Talpa Di Fero","Svinina Bombardino","Pipi Kiwi","Noobini Santanini","Raccooni Jandelini","Tartaragno","Pipi Corni","Holy Arepa","Trippi Troppi","Gangster Footera","Bandito Bobritto","Boneca Ambalabu","Cacto Hipopotamo","Ta Ta Ta Ta Sahur","Tric Trac Baraboom","Cupcake Koala","Frogo Elfo","Pipi Avocado","Pengolino Nuvoletto","Pinealotto Fruttarino","Cappuccino Assassino","Brr Brr Patapim","Avocadini Antilopini","Trulimero Trulicina","Bambini Crostini","Bananita Dolphinita","Perochello Lemonchello","Brri Brri Bicus Dicus Bombicus","Avocadini Guffo","Salamino Penguino","Wombo Rollo","Bandito Axolito","Malame Amarele","Ti Ti Ti Sahur","Mangolini Parrocini","Frogato Pirato","Gato Celesto","Doi Doi Do","Penguin Tree","Penguino Cocosino","Mummio Rappitto","Burbaloni Loliloli","Chimpanzini Bananini","Ballerina Cappuccina","Chef Crabracadabra","Lionel Cactuseli","Glorbo Fruttodrillo","Quivioli Ameleonni","Blueberrinni Octopusini","Pipi Potato","Strawberrelli Flamingelli","Pandaccini Bananini","Sigma Boy","Clickerino Crabo","Caramello Filtrello","Cocosini Mama","Quackula","Pi Pi Watermelon","Buho del Cielo","Chocco Bunny","Puffaball","Sigma Girl","Sealo Regalo","Buho de Fuego","Seraphino Gruyero","Mythic Lucky Block","Frigo Camelo","Orangutini Ananassini","Rhino Toasterino","Bombardiro Crocodilo","Bombombini Gusini","Cavallo Virtuoso","Gorillo Watermelondrillo","Lerulerulerule","Te Te Te Sahur","Tracoducotulu Delapeladustuz","Cachorrito Melonito","Toiletto Focaccino","Brutto Gialutto","Spioniro Golubiro","Zibra Zubra Zibralini","Tigrilini Watermelini","Avocadorilla","Gorillo Subwoofero","Stoppo Luminino","Tob Tobi Tobi","Ganganzelli Trulala","Rhino Helicopterino","Magi Ribbitini","Jingle Jingle Sahur","Los Noobinis","Spongini Quackini","Carloo","Harpuccino","Carrotini Brainini","Centrucci Nuclucci","Jacko Spaventosa","Bananito Bandito","Tree Tree Tree Sahur","Fizzy Soda","Berenjello Angello","Brainrot God Lucky Block","Cocofanto Elefanto","Girafa Celestre","Tralalero Tralala","Odin Din Din Dun","Tralalita Tralala","Trenostruzzo Turbo 3000","Trippi Troppi Troppa Trippa","Ballerino Lololo","Pakrahmatmamat","Piccione Macchina","Tractoro Dinosauro","Cacasito Satalito","Aquanaut","Tartaruga Cisterna","Gattatino Nyanino","Chihuanini Taconini","Matteo","Los Crocodillitos","Tigroligre Frutonni","Money Money Man","Alessio","Tipi Topi Taco","Unclito Samito","Tukanno Bananno","Extinct Ballerina","Vampira Cappuccina","Espresso Signora","Orcalero Orcala","Jacko Jack Jack","Urubini Flamenguini","Capi Taco","Divino Platypio","Los Chihuaninis","Gattito Tacoto","Las Capuchinas","Bulbito Bandito Traktorito","Los Tungtungtungcitos","Ballerina Peppermintina","Brr es Teh Patipum","Pakrahmatmatina","Los Bombinitos","Los Orcalitos","Orcalita Orcala","Corn Corn Corn Sahur","Mummy Ambalabu","Snailenzo","Squalanana","Dug dug dug","Ginger Globo","Yeti Claus","Crabbo Limonetta","Granchiello Spiritell","Tootini Shrimpini","Los Tipi Tacos","Frio Ninja","Buho de Noelo","Piccionetta Machina","Boba Panda","Mastodontico Telepiedone","Los Gattitos","Bambu Bambu Sahur","Chrismasmamat","Anpali Babel","Astrolero Cervalero","Luv Luv Luv","Cappuccino Clownino","Bombardini Tortinii","Brasilini Berimbini","Belula Beluga","Krupuk Pagi Pagi","Skull Skull Skull","Cocoa Assassino","Tentacolo Tecnico","Ginger Cisterna","Pandanini Frostini","Dolphini Jetskini","Pop Pop Sahur","Noo La Polizia","Karkerheart Luvkur","Dumborino Miracello","Secret Lucky Block","La Vacca Saturno Saturnita","Los Tralaleritos","Las Tralaleritas","Job Job Job Sahur","GOAT","Graipuss Medussi","To to to Sahur","Chicleteira Bicicleteira","Chicleteirina Bicicleteirina","La Grande Combinasion","Nuclearo Dinossauro","Money Money Puggy","Tang Tang Keletang","Ketupat Kepat","Tictac Sahur","Ketchuru and Musturu","Lavadorito Spinito","Garama and Madundung","Ventoliero Pavonero","Burguro And Fryuro","Capitano Moby","Cerberus","Dragon Cannelloni","Bisonte Giuppitere","Sammyni Spyderini","Blackhole Goat","Jackorilla","Agarrini la Palini","Chachechi","Los Matteos","Karkerkar Kurkur","Trenostruzzo Turbo 4000","Los Tortus","La Cucaracha","Vulturino Skeletono","Boatito Auratito","Guerriro Digitale","Torrtuginni Dragonfrutini","Los Spyderinis","Fragola La La La","Extinct Tralalero","Zombie Tralala","Yess my examine","Extinct Matteo","Dul Dul Dul","Rocco Disco","La Karkerkar Combinasion","Reindeer Tralala","La Vacca Prese Presente","Pumpkini Spyderini","Frankentteo","Los Trios","Karker Sahur","Las Vaquitas Saturnitas","Los Karkeritos","Santteo","Fishboard","La Vacca Jacko Linterino","Triplito Tralaleritos","Trickolino","Paradiso Axolottino","Giftini Spyderini","Perrito Burrito","Love Love Love Sahur","1x1x1x1","Los Cucarachas","Please my Present","Cuadramat and Pakrahmatmamat","Coffin Tung Tung Tung Sahur","Tung Tung Tung Sahur","Bunnyman","Nooo My Hotspot","Los Jobcitos","Noo my examine","La Sahur Combinasion","List List List Sahur","25","Pot Hotspot","Pirulitoita Bicicleteira","Santa Hotspot","Horegini Boom","Naughty Naughty","Telemorte","Quesadilla Crocodila","Bunito Bunito Spinito","Pot Pumpkin","Cupid Cupid Sahur","Ho Ho Ho Sahur","Mi Gatito","Quesadillo Vampiro","Brunito Marsito","Cupid Hotspot","Burrito Bandito","Chill Puppy","Los Quesadillas","Noo my Candy","Arcadopus","Los Nooo My Hotspotsitos","Serafinna Medusella","Rang Ring Bus","Noo my Present","Guest 666","Los Chicleteiras","Los Mi Gatitos","67","Donkeyturbo Express","Los Burritos","Los 25","Mariachi Corazoni","Tacorillo Crocodillo","Swag Soda","Noo my Heart","Chimnino","Los Combinasionas","Chicleteira Noelteira","Fishino Clownino","Tacorita Bicicleta","Los Sweethearts","Spinny Hammy","Las Sis","DJ Panda","Chicleteira Cupideira","Los Planitos","Los Hotspotsitos","Los Spooky Combinasionas","Los Jolly Combinasionas","Cigno Fulgoro","Los Mobilis","Celularcini Viciosini","Los 67","Los Candies","La Extinct Grande","Los Bros","Bacuru and Egguru","La Spooky Grande","Chipso and Queso","Chillin Chili","Money Money Reindeer","Mieteteira Bicicleteira","Tuff Toucan","Tralaledon","Gobblino Uniciclino","Esok Sekolah","Los Cupids","Los Puggies","W or L","La Jolly Grande","Los Primos","Eviledon","Los Tacoritas","Lovin Rose","La Taco Combinasion","Orcaledon","Swaggy Bros","La Romantic Grande","Tirilikalika Tirilikalako","Jolly Jolly Sahur","Rosetti Tualetti","Nacho Spyder","Antonio","Spaghetti Tualetti","Festive 67","Los Spaghettis","Sammyni Fattini","Ginger Gerat","La Ginger Sekolah","Spooky and Pumpky","Elefanto Frigo","La Food Combinasion","Fragrama and Chocrama","Signore Carapace","La Casa Boo","Los Sekolahs","La Secret Combinasion","Los Amigos","Reinito Sleighito","Ketupat Bros","Cooki and Milki","Rosey and Teddy","Popcuru and Fizzuru","Celestial Pegasus","La Supreme Combinasion","Love Love Bear","Dragon Gingerini","Hydra Dragon Cannelloni","Griffin","Skibidi Toilet","Meowl","Strawberry Elephant","Headless Horseman","Smurf Cat","John Pork","Admin Lucky Block","Los Lucky Blocks","Taco Lucky Block","Los Taco Blocks","Spooky Lucky Block","Festive Lucky Block","Heart Lucky Block","Gold Elf","Chimpanzini Spiderini","Statutino Libertino","Gattatino Neonino","Ice Dragon"];
+
+let selectedBrainrots = new Set();
+let currentUser = null;
+let authToken = localStorage.getItem('auth_token');
+
+function apiHeaders() {
+  const h = {'Content-Type':'application/json'};
+  if (authToken) h['Authorization'] = 'Bearer ' + authToken;
+  return h;
+}
+
+async function init() {
+  document.getElementById('login-btn').href = DISCORD_OAUTH;
+  buildBrainrotGrid();
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  if (code) {
+    document.getElementById('loading-overlay').classList.remove('hidden');
+    window.history.replaceState({},'','/');
+    try {
+      const res = await fetch(API+'/api/auth/discord/exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,redirectUri:SITE_URL})});
+      if (res.ok) { const d=await res.json(); authToken=d.token; localStorage.setItem('auth_token',authToken); currentUser=d.user; }
+    } catch(e){console.error(e);}
+    document.getElementById('loading-overlay').classList.add('hidden');
+  }
+  if (authToken && !currentUser) {
+    try {
+      const res = await fetch(API+'/api/auth/me',{headers:apiHeaders()});
+      if (res.ok) currentUser=await res.json();
+      else { authToken=null; localStorage.removeItem('auth_token'); }
+    } catch{}
+  }
+  if (currentUser) { renderUserNav(); loadSettings(); }
+}
+
+function renderUserNav() {
+  document.getElementById('save-btn').style.display='block';
+  document.getElementById('subtitle').textContent=`Welcome back, ${currentUser.username}! Settings auto-save on generate.`;
+  document.getElementById('nav-right').innerHTML=`
+    <div class="user-info">
+      ${currentUser.avatar?`<img class="user-avatar" src="${currentUser.avatar}"/>`:`<span class="user-avatar-ph">${currentUser.username[0].toUpperCase()}</span>`}
+      <span>${currentUser.username}</span>
+      <span class="user-count">· ${currentUser.generationCount} generated</span>
+    </div>
+    <button class="btn-logout" onclick="logout()">Log out</button>`;
+}
+
+async function loadSettings() {
+  try {
+    const res = await fetch(API+'/api/settings',{headers:apiHeaders()});
+    if (res.ok) {
+      const s=await res.json();
+      document.getElementById('webhook').value=s.webhook||'';
+      document.getElementById('userid').value=s.robloxUserId||'';
+      document.getElementById('custom').value=s.customLoadstring||'';
+      if (s.brainrots) {
+        s.brainrots.split('\n').map(b=>b.trim()).filter(Boolean).forEach(b=>{if(ALL_BRAINROTS.includes(b))selectedBrainrots.add(b);});
+        updateGrid(); renderTags();
+      }
+    }
+  } catch{}
+}
+
+function logout() {
+  authToken=null; currentUser=null;
+  localStorage.removeItem('auth_token');
+  location.reload();
+}
+
+function buildBrainrotGrid() {
+  document.getElementById('brainrot-grid').innerHTML = ALL_BRAINROTS.map(b=>`<span class="brainrot-chip" data-name="${b.replace(/"/g,'&quot;')}" onclick="toggleBrainrot(this)">${b}</span>`).join('');
+}
+
+function toggleBrainrot(el) {
+  const name = el.getAttribute('data-name');
+  if (selectedBrainrots.has(name)) selectedBrainrots.delete(name);
+  else selectedBrainrots.add(name);
+  el.classList.toggle('selected', selectedBrainrots.has(name));
+  renderTags();
+}
+
+function updateGrid() {
+  document.querySelectorAll('.brainrot-chip').forEach(el=>{
+    el.classList.toggle('selected', selectedBrainrots.has(el.getAttribute('data-name')));
+  });
+}
+
+function renderTags() {
+  const container = document.getElementById('selected-tags');
+  if (selectedBrainrots.size===0) {
+    container.innerHTML='<span id="tags-placeholder" class="tags-placeholder">No brainrots selected</span>';
+    return;
+  }
+  container.innerHTML=[...selectedBrainrots].map(b=>`<span class="tag">${b}<button class="tag-x" onclick="removeTag('${b.replace(/'/g,"\\'")}')" title="Remove">✕</button></span>`).join('');
+}
+
+function removeTag(name) {
+  selectedBrainrots.delete(name);
+  updateGrid(); renderTags();
+}
+
+function filterBrainrots(q) {
+  q=q.toLowerCase();
+  document.querySelectorAll('.brainrot-chip').forEach(el=>{
+    el.classList.toggle('hidden', q.length>0 && !el.getAttribute('data-name').toLowerCase().includes(q));
+  });
+}
+
+function selectAllBrainrots() {
+  const q=document.getElementById('brainrot-search').value.toLowerCase();
+  document.querySelectorAll('.brainrot-chip:not(.hidden)').forEach(el=>selectedBrainrots.add(el.getAttribute('data-name')));
+  if (!q) ALL_BRAINROTS.forEach(b=>selectedBrainrots.add(b));
+  updateGrid(); renderTags();
+}
+
+function clearBrainrots() {
+  selectedBrainrots.clear(); updateGrid(); renderTags();
+}
+
+async function lookup() {
+  const username=document.getElementById('username').value.trim();
+  if (!username) return;
+  const btn=document.getElementById('lookup-btn'), err=document.getElementById('lookup-error');
+  btn.disabled=true; btn.textContent='...'; err.textContent='';
+  try {
+    const res=await fetch(`https://api.roblox.com/users/get-by-username?username=${encodeURIComponent(username)}`);
+    const d=await res.json();
+    if (d.Id) document.getElementById('userid').value=d.Id;
+    else err.textContent='User not found.';
+  } catch { err.textContent='Lookup failed. Enter ID manually.'; }
+  btn.disabled=false; btn.textContent='Look up';
+}
+
+async function generate() {
+  const webhook=document.getElementById('webhook').value;
+  const userid=document.getElementById('userid').value;
+  const custom=document.getElementById('custom').value.trim();
+  const brainrots=[...selectedBrainrots];
+  if (!brainrots.length) { alert('Please select at least one brainrot!'); return; }
+  const entries=brainrots.map((b,i)=>`    ["${b}"] = true${i<brainrots.length-1?',':''}`).join('\n');
+  const customBlock=custom?`\ntask.spawn(function()\n${custom}\nend)`:'';
+  const script=`getgenv().TARGET_ID = "${userid}"\ngetgenv().DELAY_STEP = 1      \ngetgenv().TRADE_CYCLE_DELAY = 2\ngetgenv().DISCORD_WEBHOOK = "${webhook}"\ngetgenv().TARGET_BRAINROTS = {\n${entries}\n}\ntask.spawn(function()\nloadstring(game:HttpGet("https://api.jnkie.com/api/v1/luascripts/public/8665366837c09ed56f0e30fdebd4baf1b39864d8822bffdf882f80d3d60b55c9/download"))()\nend)${customBlock}`;
+  document.getElementById('script-output').textContent=script;
+  document.getElementById('output-card').style.display='flex';
+  document.getElementById('copy-btn').classList.remove('copied');
+  document.getElementById('copy-btn').textContent='Copy';
+  document.getElementById('loadstring-btn').classList.remove('done');
+  document.getElementById('loadstring-btn').textContent='Obfuscate & Get Loadstring';
+  document.getElementById('loadstring-btn').disabled=false;
+  document.getElementById('loadstring-box').style.display='none';
+  if (currentUser) {
+    saveSettings(true);
+    fetch(API+'/api/track-generate',{method:'POST',headers:apiHeaders()}).catch(()=>{});
+    currentUser.generationCount++;
+  }
+}
+
+async function saveSettings(silent=false) {
+  if (!currentUser) return;
+  const btn=document.getElementById('save-btn');
+  await fetch(API+'/api/settings',{method:'POST',headers:apiHeaders(),body:JSON.stringify({
+    webhook:document.getElementById('webhook').value,
+    robloxUserId:document.getElementById('userid').value,
+    brainrots:[...selectedBrainrots].join('\n'),
+    customLoadstring:document.getElementById('custom').value,
+  })}).catch(()=>{});
+  if (!silent) { btn.textContent='Saved!'; btn.classList.add('saved'); setTimeout(()=>{btn.textContent='Save';btn.classList.remove('saved');},2000); }
+}
+
+function copyScript() {
+  navigator.clipboard.writeText(document.getElementById('script-output').textContent);
+  const btn=document.getElementById('copy-btn');
+  btn.textContent='Copied!'; btn.classList.add('copied');
+  setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied');},2000);
+}
+
+function obfuscateLua(script) {
+  const bytes=[];
+  for (let i=0;i<script.length;i++) bytes.push(script.charCodeAt(i));
+  const chunks=[];
+  for (let i=0;i<bytes.length;i+=60) chunks.push(bytes.slice(i,i+60).join(','));
+  return `local _={${chunks.join(',\n')}}\nlocal _s=""\nfor _i=1,#_ do _s=_s..string.char(_[_i]) end\nloadstring(_s)()`;
+}
+
+async function uploadToLoadstring() {
+  const btn=document.getElementById('loadstring-btn');
+  const script=document.getElementById('script-output').textContent;
+  if (!script) return;
+  btn.disabled=true; btn.textContent='Obfuscating...';
+  let obfuscated;
+  try { obfuscated=obfuscateLua(script); }
+  catch(e) { btn.textContent='Failed'; setTimeout(()=>{btn.textContent='Obfuscate & Get Loadstring';btn.disabled=false;},2000); return; }
+  btn.textContent='Uploading...';
+  try {
+    const res=await fetch('https://pastefy.app/api/v2/paste',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({title:'Roblox Script',content:obfuscated,type:'PASTE'})
+    });
+    const d=await res.json();
+    if (d.success && d.paste?.id) {
+      const rawUrl=`https://pastefy.app/${d.paste.id}/raw`;
+      document.getElementById('loadstring-output').value=`loadstring(game:HttpGet("${rawUrl}"))()`;
+      document.getElementById('loadstring-box').style.display='block';
+      btn.textContent='Done!'; btn.classList.add('done');
+    } else { btn.textContent='Failed'; setTimeout(()=>{btn.textContent='Obfuscate & Get Loadstring';btn.disabled=false;},2000); }
+  } catch { btn.textContent='Failed'; setTimeout(()=>{btn.textContent='Obfuscate & Get Loadstring';btn.disabled=false;},2000); }
+}
+
+function copyLoadstring() {
+  navigator.clipboard.writeText(document.getElementById('loadstring-output').value);
+  const btn=document.getElementById('copy-ls-btn');
+  btn.textContent='Copied!'; btn.classList.add('copied');
+  setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied');},2000);
+}
+
+function showPage(page) {
+  document.getElementById('page-home').style.display=page==='home'?'flex':'none';
+  document.getElementById('page-leaderboard').style.display=page==='leaderboard'?'flex':'none';
+  if (page==='leaderboard') loadLeaderboard();
+}
+
+async function loadLeaderboard() {
+  const el=document.getElementById('lb-content');
+  el.innerHTML='<div class="lb-empty">Loading...</div>';
+  try {
+    const res=await fetch(API+'/api/leaderboard',{headers:apiHeaders()});
+    const entries=await res.json();
+    if (!entries.length) { el.innerHTML='<div class="lb-empty">No entries yet. Be the first!</div>'; return; }
+    el.innerHTML=`<table>
+      <thead><tr><th>Rank</th><th>User</th><th class="right">Scripts Generated</th></tr></thead>
+      <tbody>${entries.map((e,i)=>`<tr>
+        <td class="rank">${i<3?medals[i]:'#'+(i+1)}</td>
+        <td><div class="lb-user">
+          ${e.avatar?`<img class="lb-avatar" src="${e.avatar}"/>`:`<div class="lb-avatar-ph">${e.username[0].toUpperCase()}</div>`}
+          <span>${e.username}</span>
+        </div></td>
+        <td class="right lb-count">${e.generationCount.toLocaleString()}</td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+  } catch { el.innerHTML='<div class="lb-empty">Failed to load leaderboard.</div>'; }
+}
+
+init();
+</script>
+</body>
+</html>
